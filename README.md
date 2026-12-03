@@ -1,22 +1,110 @@
 # Dev-Ops-14: AIOps & RAG Remediation Platform
 
-**Automated incident triage, retrieval-augmented runbook reasoning, drift diagnosis, and verified remediation workflows built on platform readiness signals.**
+```text
++-----------------------------------------------------------------------------------+
+|                        DEV-OPS-14 CLOSED-LOOP REMEDIATION                         |
++-----------------------------------------------------------------------------------+
+  [Dev-Ops-13.5 Telemetry]        [Deq-Ops-12 GitOps]         [Dev-Ops-13 Runbooks]
+   Prometheus / Loki / OTel         ArgoCD Sync & Health        Recovery & Failover
+              |                             |                           |
+              +-----------------------------+----------------------------+
+                                      |
+                                      v
+                   +-------------------------------------------------+
+                   |        AIOps Triage & Correlation Engine        |
+                   |   (Alert Ingestion -> Drift vs. Degradation)    |
+                   +-------------------------------------------------+
+                                 ^             |
+                   RAG Context       |             | Guardrailed Action
+                   (Cited Runbooks)  |             v
+                   +-----------------+   +---------------------------+
+                   |  Vector Corpus  |   | Policy & Approval Gates   |
+                   | (12/13/13.5 MD) |   | (Bounded Playbook Scope)  |
+                   +-----------------+   +---------------------------+
+                                               |
+                                               v
+                                     +----------------------------+
+                                     | Readiness Verification    |
+                                     | (Known-Good State Proof)  |
+                                     +---------------------------+
+```
+![Kubernetes](https://img.shields.io/badge/Kubernetes-Bare--VM_Cluster-326CE5?style=flat&logo=kubernetes&logoColor=white)
+![ArgoCD](https://img.shields.io/badge/GitOps-ArgoCD-EF7B4D?style=flat&logo=argo&logoColor=white)
+![Observability](https://img.shields.io/badge/Telemetry-OTel_%7C_Prometheus_%7C_Loki-E6522C?style=flat&logo=prometheus&logoColor=white)
+![AIOps](https://img.shields.io/badge/AIOps-RAG_Remediation-10B981?style=flat)
 
 ---
 
-## Overview
+## 1. Overview & Executive Summary
 
-**Dev-Ops-14** builds on the operational foundation established across the DevOps platform portfolio:
-- **Deq-Ops-12**: Desired State (Governed GitOps & ArgoCD)
-- +*Dev-Ops-13**: Recovered State (Resilience & Recovery Orchestration)
-- +*Dev-Ops-13.5**: Observed State (Unified Telemetry, Metrics & Logs)
-- **Dev-Ops-14**: Autonomous Operational Reasoning & Verified Remediation
+Modern platform engineering requires deterministic incident triage and verified recovery without allowing unvalidated LLM actions to mutate live infrastructure blindly.
+**Deq-Ops-14** bridges observed state, desired state, and recovery orchestration across the platform portfolio (`control-01`, `worker-01`, `worker-02`). It ingests live alerts and readiness signals from **Dev-Ops-13.5** and **Dev-Ops-12**, retrieves cited runbook context from a curated **Retrieval-Augmented Generation (RAG)** knowledge corpus built on **Deq-Ops-13**, enforces strict safety and approval gates, and proves recovery via post-remediation readiness verification.
+**Security & Sanitization Design:** All public-facing manifests and documentation are production-ready and completely free of private RFC1918 IPs, internal hostnames, and private DNS zones. Environment-specific endpoints resolve at runtime via `.env` and Kubernetes `Secret` / `ConfigMap` injection, enforced by an automated `rsync` + `sed` sanitization mirror pipeline (`scripts/sync-public.sh`).
+
+### Architectural Design Principles
+
+* **Grounded Reasoning (Zero Blind Execution):** Every root-cause classification must cite retrieved runbook or architecture evidence alongside live Prometheus, Loki, and ArgoCD telemetry before proposing an action.
+* **Deterministic Decision Boundaries:** Configuration drift routes strictly to **Deq-Ops-12** ArgoCD reconciliation, while active service degradation routes to bounded **Dev-Ops-13 / 14** remediation playbooks.
+* **Closed-Loop Readiness Proof:** A remediation workflow is never marked complete upon command execution alone—it must pass post-action telemetry (`13.5`), GitOps sync/health (`12`), and functional readiness checks.
 
 ---
 
-## Architecture Progression
+## 2. Architecture & Control Flow
+
+### Baseline Platform Signals (Phase 1 Discovery Scope)
 
 ```text
-Deq-Ops-13.5 (Telemetry & Alerts)  --+
-Deq-Ops-13   (Runbooks & Recovery)  --+--> Dev-Ops-14 (AIOps Triage + RAG) --> Verified Remediation --> Known-Good State
-Dev-Ops-12   (GitOps Desired State) -+```
+KUBERNETES CLUSTER (3 Nodes)                EXTERNAL MONITORING HOST
++-----------------------------------+      +-----------------------------------+
+| [control-01] [worker-01] [worker-02]      | [Prometheus] Alert Rules & Scrape |
+|   |                                | [Grafana Loki] Structured Logs    |
+|   +--> [ArgoCD] (Dev-Ops-12)      | [Alertmanager] Webhook Egress     |
+|   |     +- Sync & Health State    |      +-----------------------------------+
+|   +--> [OTel Collectors] (13.5)   |                         |
+|         +- Metrics & Trace Push --+--------------------------+
++-----------------------------------+
+```
+### Target AIOps & RAG Remediation Topology (Phases 1–5)
+
+```text
+[Alertmanager / ArgoCD Webhook]
+              |
+              v
++-------------------------------+       +-----------------------------------+
+|   AIOps Triage Engine         | <---> |   RAG Knowledge Corpus            |
+|   - Correlates 13.5 Telemetry |       |   - Dev-Ops-12 Desired State Docs |
+|   - Classifies Drift vs Fault |       |   - Dev-Ops-13 Recovery Runbooks  |
++-------------------------------+       |   - Dev-Ops-13.5 Baseline Specs   |
+              |                         +-----------------------------------+
+              v
++-------------------------------+
+|   Safety & Policy Guardrails  | ---> [High-Risk / Unknown -> Human Escalation]
+|   - Allowlisted Playbooks     |
+|   - Blast-Radius & Rate Limit |
++-------------------------------+
+              | (Approved Low-Risk Action)
+              v
++-------------------------------+       +-----------------------------------+
+|   Remediation Executor        | ----> |   Post-Action Verification Gate   |
+|   - GitOps Sync / Pod Restart |       |   - 13.5 Metrics + 12 Argo Health |
++-------------------------------+       +-----------------------------------+
+```
+
+---
+
+## 3. Technology Stack & Infrastructure Inventory
+
+| Layer | Technologies & Standards | Live / Target Specification |
+| :| **Resilience & Runbooks** | Recovery Playbooks, Health Probes, Disaster Recovery Procedures | Supplies validated operational recovery procedures and failure playbooks (`Dev-Ops-13`). |
+| **RAG Knowledge Layer** | Python Ingestion Pipeline, Chunking & Metadata Tagging, Vector Store | Indexes curated Markdown runbooks and architecture baselines with source citations (`Phase 2`). |
+| **AIOps Triage Engine** | Python FastAPI / Webhook Receiver, Structured LLC Reasoning | Correlates alert payloads with retrieved runbook chunks to classify root cause (`Phase 3`). |
+| **Guardrails & Verification** | Policy Allowlists, Approval Gates, Post-Remediation Health Probes | Enforces bounded execution scope and validates known-good recovery state (`Phase 4–5`). |
+
+---
+
+## 4. Key Capabilities & Engineering Standards
+
+1. **Citation-Backed Triage:** Every incident diagnosis outputs structured evidence linking live alert labels to specific retrieved runbook sections.
+2. **Strict Drift vs. Fault Separation:** Declarative configuration drift is delegated to ArgoCD self-heal/sync rather than imperative cluster mutations.
+3. **Bounded Playbook Execution:** Automated remediation is restricted to idempotent, pre-approved recovery actions with human-in-the-loop escalation for unknown or high-blast-radius failures.
+4. **Automated Secret & Topology Sanitization:** Dual-repository sync (`scripts/sync-public.sh`) strips RFC1918 IPs, internal hostnames, and private DNS zones prior to public portfolio publication.
