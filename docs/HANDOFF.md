@@ -1,7 +1,7 @@
 # DEV-OPS-14 BUILD HANDOFF
 ## AIOps & RAG Remediation Platform
 
-- **Repository:** `dev-ops-14-aiops-rag-remediation-platform-public`
+- **Repository:** `dev-ops-14-aiops-rag-remediation-platform`
 - **Mission:** Build an automated incident triage, retrieval-augmented runbook reasoning, drift diagnosis, and verified remediation platform grounded in real telemetry and platform readiness signals.
 - **Portfolio Progression:**
   - Dev-Ops-12: Desired State (Governed GitOps & ArgoCD)
