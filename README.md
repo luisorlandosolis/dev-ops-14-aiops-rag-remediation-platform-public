@@ -95,7 +95,15 @@ KUBERNETES CLUSTER (3 Nodes)                EXTERNAL MONITORING HOST
 ## 3. Technology Stack & Infrastructure Inventory
 
 | Layer | Technologies & Standards | Live / Target Specification |
-| :| **Resilience & Runbooks** | Recovery Playbooks, Health Probes, Disaster Recovery Procedures | Supplies validated operational recovery procedures and failure playbooks (`Dev-Ops-13`). |
+| :---
+
+## 3. Technology Stack & Infrastructure Inventory
+
+| Layer | Technologies & Standards | Live / Target Specification |
+| :--- | :--- | :--- |
+| **Orchestration & GitOps** | `kubeadm` bare-VM cluster (`control-01`, `worker-01`, `worker-02`), ArgoCD | Reconciles desired cluster state and exposes application sync/health readiness signals (`Dev-Ops-12`). |
+| **Telemetry & Alerting** | OpenTelemetry, Prometheus, Grafana Loki, Alertmanager | Provides real-time metrics, structured logs, and webhook alert triggers (`Dev-Ops-13.5`). |
+| **Resilience & Runbooks** | Recovery Playbooks, Health Probes, Disaster Recovery Procedures | Supplies validated operational recovery procedures and failure playbooks (`Dev-Ops-13`). |
 | **RAG Knowledge Layer** | Python Ingestion Pipeline, Chunking & Metadata Tagging, Vector Store | Indexes curated Markdown runbooks and architecture baselines with source citations (`Phase 2`). |
 | **AIOps Triage Engine** | Python FastAPI / Webhook Receiver, Structured LLC Reasoning | Correlates alert payloads with retrieved runbook chunks to classify root cause (`Phase 3`). |
 | **Guardrails & Verification** | Policy Allowlists, Approval Gates, Post-Remediation Health Probes | Enforces bounded execution scope and validates known-good recovery state (`Phase 4–5`). |
