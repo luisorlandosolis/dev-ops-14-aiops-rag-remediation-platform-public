@@ -8,7 +8,7 @@ from pydantic import BaseModel
 from correlator import correlate_asset, load_domain_results
 from guardrails import classify_blast_radius, classify_tier, extract_authorized_action, query_rag_context, validate_guardrails
 from packet_builder import write_remediation_packet
-from schemas import DiagnosisReport
+from schemas import AlertmanagerWebhookPayload, DiagnosisReport
 
 app = FastAPI(title="Dev-Ops-14 Guardrailed AIOps Engine", version="1.0.0")
 
@@ -55,6 +55,26 @@ def health():
 @app.post("/diagnose/{domain}/{asset}", response_model=DiagnosisReport)
 def diagnose(domain: str, asset: str, body: SimReq | None = None):
     return run_diagnosis(domain, asset, override_steps=(body.override_steps if body else None))
+
+
+@app.post("/webhook/alertmanager")
+@app.post("/webhook/grafana")
+def alertmanager_webhook(payload: AlertmanagerWebhookPayload):
+    grouped, ignored = {}, 0
+    for a in payload.alerts:
+        if a.status != "firing":
+            ignored += 1
+            continue
+        d = a.labels.get("domain") or payload.commonLabels.get("domain")
+        s = a.labels.get("asset") or payload.commonLabels.get("asset")
+        if not d or not s:
+            ignored += 1
+            continue
+        grouped.setdefault((d, s), {})
+        if st := a.labels.get("step"):
+            grouped[(d, s)][st] = "DRIFT"
+    reps = [run_diagnosis(d, s, override_steps=(st or None)) for (d, s), st in grouped.items()]
+    return {"processed": len(reps), "ignored": ignored, "reports": reps}
 
 if __name__ == "__main__":
     print("=== 1. LIVE CHECK: HEALTHY ===")

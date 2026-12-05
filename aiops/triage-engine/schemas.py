@@ -29,3 +29,17 @@ class DiagnosisReport(BaseModel):
     prometheus_asset_recoverable: float | None = None
     rag_evidence: list[RetrievedEvidence] = Field(default_factory=list)
     packet_path: str | None = None
+
+
+class AlertmanagerAlert(BaseModel):
+    status: str
+    labels: dict[str, str] = Field(default_factory=dict)
+    annotations: dict[str, str] = Field(default_factory=dict)
+    startsAt: str | None = None
+    fingerprint: str | None = None
+
+
+class AlertmanagerWebhookPayload(BaseModel):
+    status: str
+    alerts: list[AlertmanagerAlert] = Field(default_factory=list)
+    commonLabels: dict[str, str] = Field(default_factory=dict)
