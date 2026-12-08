@@ -2,38 +2,11 @@
 ![Dev-Ops-14 Closed-Loop AIOps & RAG Remediation Architecture](diagrams/closed-loop-architecture.jpg)
 
 
-```text
-+-----------------------------------------------------------------------------------+
-|                        DEV-OPS-14 CLOSED-LOOP REMEDIATION                         |
-+-----------------------------------------------------------------------------------+
-  [Dev-Ops-13.5 Telemetry]        [Deq-Ops-12 GitOps]         [Dev-Ops-13 Runbooks]
-   Prometheus / Loki / OTel         ArgoCD Sync & Health        Recovery & Failover
-              |                             |                           |
-              +-----------------------------+----------------------------+
-                                      |
-                                      v
-                   +-------------------------------------------------+
-                   |        AIOps Triage & Correlation Engine        |
-                   |   (Alert Ingestion -> Drift vs. Degradation)    |
-                   +-------------------------------------------------+
-                                 ^             |
-                   RAG Context       |             | Guardrailed Action
-                   (Cited Runbooks)  |             v
-                   +-----------------+   +---------------------------+
-                   |  Vector Corpus  |   | Policy & Approval Gates   |
-                   | (12/13/13.5 MD) |   | (Bounded Playbook Scope)  |
-                   +-----------------+   +---------------------------+
-                                               |
-                                               v
-                                     +----------------------------+
-                                     | Readiness Verification    |
-                                     | (Known-Good State Proof)  |
-                                     +---------------------------+
-```
 ![Kubernetes](https://img.shields.io/badge/Kubernetes-Bare--VM_Cluster-326CE5?style=flat&logo=kubernetes&logoColor=white)
-![ArgoCD](https://img.shields.io/badge/GitOps-ArgoCD-EF7B4D?style=flat&logo=argo&logoColor=white)
+![ArgoCD](https://img.shields.io/badge/GitOps-Argo_CD-EF7B4D?style=flat&logo=argo&logoColor=white)
 ![Observability](https://img.shields.io/badge/Telemetry-OTel_%7C_Prometheus_%7C_Loki-E6522C?style=flat&logo=prometheus&logoColor=white)
 ![AIOps](https://img.shields.io/badge/AIOps-RAG_Remediation-10B981?style=flat)
+![Readiness](https://img.shields.io/badge/Platform_Readiness-24%2F24_PASS-22C55E?style=flat)
 
 ---
 
@@ -141,6 +114,11 @@ KUBERNETES CLUSTER (3 Nodes)                EXTERNAL MONITORING HOST
 
 ## 6. Live Production Evidence (`screenshots/`)
 
-- `screenshots/grafana-24-24-readiness.png` — Grafana L1–L4 recovery matrix (`24/24 PASS` across all 5 domains)
-- `screenshots/argocd-policy-sync.png` — Argo CD `aiops-remediation-platform` application topology (`Synced` / `Healthy`)
-- `screenshots/sha256-remediation-audit.png` — CLI `approve.py` SHA-256 verification and `remediation/executed/` audit record
+### Grafana Stage-by-Stage L1–L4 Recovery Matrix (`24/24 PASS`)
+![Grafana 24/24 L1-L4 Recovery Matrix](screenshots/grafana-24-24-readiness.png)
+
+### Argo CD Declarative Policy Sync & Engine Health (`Synced` / `Healthy`)
+![Argo CD Policy Sync and Health](screenshots/argocd-policy-sync.png)
+
+### Active Systemd Services & Sanitized SHA-256 Incident Audit Record
+![CLI Systemd Status and Sanitized Remediation Audit](screenshots/sha256-remediation-audit.png)
