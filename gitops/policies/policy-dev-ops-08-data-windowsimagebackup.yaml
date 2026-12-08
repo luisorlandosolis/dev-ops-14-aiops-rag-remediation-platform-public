@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: aiops-policy-dev-ops-08-data-windowsimagebackup
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: dev-ops-14-aiops
+    dev-ops-14/domain: dev-ops-08-data
+    dev-ops-14/asset: windowsimagebackup
+data:
+  l1_source: '{"execution_mode": "manual_windows_operator", "target_host": "<PRIVATE_IP>",
+    "description": "Verify 157 SMB shares and re-run BackupReplication.ps1", "argocd_apps":
+    []}'
+  l2_replication: '{"execution_mode": "local_root_gate", "target_host": "<PRIVATE_IP>",
+    "description": "Verify mountpoint and sync WindowsImageBackup to RAID", "argocd_apps":
+    []}'
+  l3_archive: '{"execution_mode": "local_root_gate", "target_host": "<PRIVATE_IP>",
+    "description": "Mount 138 Archive CIFS via hardened fstab and archive WindowsImageBackup",
+    "argocd_apps": []}'
+  l4_offsite: '{"execution_mode": "manual_windows_operator", "target_host": "<PRIVATE_IP>",
+    "description": "Verify idriveservice on backup-node-02", "argocd_apps": []}'

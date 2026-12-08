@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: aiops-policy-dev-ops-13-5-observability-otel-pipeline
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: dev-ops-14-aiops
+    dev-ops-14/domain: dev-ops-13-5-observability
+    dev-ops-14/asset: otel_pipeline
+data:
+  l1_otel_operator: '{"execution_mode": "argocd_sync", "target_host": "dops10-k8s-control-01",
+    "description": "Reconcile ArgoCD application otel-operator", "argocd_apps": ["otel-operator"]}'
+  l2_otel_foundation: '{"execution_mode": "argocd_sync", "target_host": "dops10-k8s-control-01",
+    "description": "Reconcile ArgoCD application otel-foundation", "argocd_apps":
+    ["otel-foundation"]}'
+  l3_otel_collector: '{"execution_mode": "argocd_sync", "target_host": "dops10-k8s-control-01",
+    "description": "Reconcile ArgoCD application otel-collectors", "argocd_apps":
+    ["otel-collectors"]}'
+  l4_otlp_ingress: '{"execution_mode": "k8s_job", "target_host": "dops10-k8s-control-01",
+    "description": "Dispatch Kubernetes probe Job to verify Traefik OTLP ingress route",
+    "argocd_apps": []}'

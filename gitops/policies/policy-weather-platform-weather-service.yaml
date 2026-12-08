@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: aiops-policy-weather-platform-weather-service
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: dev-ops-14-aiops
+    dev-ops-14/domain: weather-platform
+    dev-ops-14/asset: weather_service
+data:
+  l3_load_balancer: '{"execution_mode": "local_root_gate", "target_host": "<PRIVATE_IP>",
+    "description": "Validate NGINX config and reload weather_cluster reverse proxy",
+    "argocd_apps": []}'
+  l4_public_edge: '{"execution_mode": "k8s_job", "target_host": "dops10-k8s-control-01",
+    "description": "Dispatch Kubernetes probe Job to validate public edge TLS and
+    HTTP response", "argocd_apps": []}'

@@ -1,9 +1,10 @@
-import hashlib, os
+import hashlib, json, os
 from schemas import DiagnosisReport
 
 def write_remediation_packet(report: DiagnosisReport, output_dir: str = "remediation/verification") -> str:
     os.makedirs(output_dir, exist_ok=True)
-    digest = hashlib.sha256(report.model_dump_json().encode("utf-8")).hexdigest()
+    canonical = json.dumps(report.model_dump(), separators=(",", ":"))
+    digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
     filepath = os.path.join(output_dir, f"{report.incident_id}_{report.domain}_{report.asset}.md")
     evidence = "\n".join(
         f"### Evidence #{i} (`{ev.repo}` / `{ev.source_file}` — dist `{ev.distance}`)\n```text\n{ev.excerpt}\n```"
@@ -21,5 +22,7 @@ def write_remediation_packet(report: DiagnosisReport, output_dir: str = "remedia
         f"## Authorized Remediation Action (Human Approval Required)\n> **{report.authorized_repair_action}**\n\n"
         f"## RAG Grounding Evidence\n{evidence}\n"
     )
+    json_path = filepath[:-3] + ".json"
+    open(json_path, "w", encoding="utf-8").write(json.dumps(report.model_dump(), indent=2))
     open(filepath, "w", encoding="utf-8").write(body)
     return filepath

@@ -1,10 +1,13 @@
 from datetime import datetime, timezone
-import hashlib, os, sys
+import hashlib, hmac, os, sys
+sys.path.insert(0, os.path.abspath("aiops"))
 sys.path.insert(0, os.path.abspath("aiops/triage-engine"))
 sys.path.insert(0, os.path.abspath("remediation/playbooks"))
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel
+import yaml
+from approve import execute_packet, verify_packet
 from correlator import correlate_asset, load_domain_results
 from guardrails import classify_blast_radius, classify_tier, extract_authorized_action, query_rag_context, validate_guardrails
 from packet_builder import write_remediation_packet
@@ -14,6 +17,13 @@ app = FastAPI(title="Dev-Ops-14 Guardrailed AIOps Engine", version="1.0.0")
 
 class SimReq(BaseModel):
     override_steps: dict[str, str] | None = None
+
+class ArgoSyncWebhookPayload(BaseModel):
+    app_name: str
+    sync_status: str = "Synced"
+    health_status: str = "Healthy"
+    initiated_by: str = "argocd-ui"
+    dry_run: bool = False
 
 def run_diagnosis(domain: str, asset: str, override_steps: dict[str, str] | None = None) -> DiagnosisReport:
     domains = load_domain_results()
@@ -56,7 +66,6 @@ def health():
 def diagnose(domain: str, asset: str, body: SimReq | None = None):
     return run_diagnosis(domain, asset, override_steps=(body.override_steps if body else None))
 
-
 @app.post("/webhook/alertmanager")
 @app.post("/webhook/grafana")
 def alertmanager_webhook(payload: AlertmanagerWebhookPayload):
@@ -76,8 +85,29 @@ def alertmanager_webhook(payload: AlertmanagerWebhookPayload):
     reps = [run_diagnosis(d, s, override_steps=(st or None)) for (d, s), st in grouped.items()]
     return {"processed": len(reps), "ignored": ignored, "reports": reps}
 
-if __name__ == "__main__":
-    print("=== 1. LIVE CHECK: HEALTHY ===")
-    print(run_diagnosis("dev-ops-08-data", "windowsimagebackup").model_dump_json(indent=2))
-    print("\n=== 2. SIMULATED DRIFT: l2_replication=DRIFT ===")
-    print(run_diagnosis("dev-ops-08-data", "windowsimagebackup", {"l2_replication": "DRIFT", "l3_archive": "SKIP", "l4_offsite": "SKIP"}).model_dump_json(indent=2))
+@app.post("/webhook/argocd")
+def argocd_sync_webhook(payload: ArgoSyncWebhookPayload, x_argocd_token: str | None = Header(default=None)):
+    expected = os.getenv("ARGOCD_WEBHOOK_TOKEN", "").strip()
+    if not expected:
+        raise HTTPException(status_code=503, detail="ARGOCD_WEBHOOK_TOKEN not configured on server")
+    if not x_argocd_token or not hmac.compare_digest(x_argocd_token, expected):
+        raise HTTPException(status_code=401, detail="Invalid X-ArgoCD-Token")
+    vdir = "remediation/verification"
+    if not os.path.isdir(vdir):
+        return {"status": "no_pending_incident", "app_name": payload.app_name}
+    allow = yaml.safe_load(open("remediation/playbooks/approved_commands.yaml", encoding="utf-8"))
+    matched = []
+    for fname in sorted(os.listdir(vdir)):
+        if not fname.endswith(".md"):
+            continue
+        md_path = os.path.join(vdir, fname)
+        if not os.path.exists(md_path[:-3] + ".json"):
+            continue
+        rep = verify_packet(md_path)
+        spec = allow.get("domains", {}).get(rep["domain"], {}).get(rep["asset"], {}).get(rep["root_cause_stage"], {})
+        if payload.app_name in spec.get("argocd_apps", []):
+            res = execute_packet(md_path, dry_run=payload.dry_run, approver=f"argocd:{payload.initiated_by}")
+            matched.append(res)
+    if not matched:
+        return {"status": "no_pending_incident", "app_name": payload.app_name}
+    return {"status": "dry_run_matched" if payload.dry_run else "reconciled", "app_name": payload.app_name, "results": matched}

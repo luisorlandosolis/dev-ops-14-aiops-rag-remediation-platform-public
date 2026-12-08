@@ -30,3 +30,25 @@
   2. Group by (domain, asset) -> isolate earliest broken stage
   3. Query ChromaDB RAG runbooks -> write SHA-256 Markdown packet
 ```
+## 4. Closed-Loop Detection to SHA-256 HiTL Gate
+
+```text
+[aiops-drift.timer (60s)] --> [Prometheus: dev_ops_13_asset_recoverable]
+                                   |
+                                   v (FIRING & RESOLVED)
+                      [Gmail SMTP + POST /webhook/grafana]
+                                   |
+                                   v (ChromaDB RAG + TIER_2 Guardrails)
+                      [remediation/verification/INC-*.md + .json]
+                                   |
+                                   v (SHA-256 Verification + Human APPROVE)
+                      [aiops/approve.py --> remediation/executed/]
+```
+
+### Human-in-the-Loop Control: Live SSH gate vs. Future GitOps (Argo CD)
+
+| Stage | Live Host Remediation (Current) | Future GitOps / Argo CD (Planned) |
+| --- | --- | --- |
+| 1. Detect & Alert | Automatic: `aiops-drift.timer` detects drift & emails operator | Automatic: Same Prometheus + SMTP alert fires |
+| 2. Diagnose & Stage | Automatic: RAG engine writes signed `INC-*.md` + allowlisted fix | Automatic: Triage engine opens a Git Pull Request with declarative fix |
+| 3. Execute Fix | Manual: Nothing runs until operator types `APPROVE` in `approve.py` | Manual: Nothing deploys until operator reviews & merges the PR for Argo CD |

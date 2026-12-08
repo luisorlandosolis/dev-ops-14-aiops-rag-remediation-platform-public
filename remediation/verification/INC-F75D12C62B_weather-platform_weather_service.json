@@ -1,0 +1,47 @@
+{
+  "incident_id": "INC-F75D12C62B",
+  "timestamp_utc": "2026-12-08T06:22:58.406653+00:00",
+  "domain": "weather-platform",
+  "domain_type": "service-validation",
+  "owner": "Weather-Platform",
+  "asset": "weather_service",
+  "overall_status": "DRIFT_DETECTED",
+  "root_cause_stage": "l2_secondary_node",
+  "root_cause_state": "DRIFT",
+  "target_host": "<PRIVATE_IP>",
+  "target_path": "http://<PRIVATE_IP>/",
+  "downstream_skipped_stages": [
+    "l3_load_balancer",
+    "l4_public_edge"
+  ],
+  "blast_radius": "HIGH",
+  "remediation_tier": "TIER_1_GITOPS_PR",
+  "authorized_repair_action": "SSH to <PRIVATE_IP> and verify secondary weather node web server",
+  "guardrail_passed": true,
+  "guardrail_notes": "PASSED: Read-only diagnosis and bounded human-approved action verified.",
+  "prometheus_asset_recoverable": 0.0,
+  "rag_evidence": [
+    {
+      "repo": "dev-ops-13",
+      "doc_type": "domain_policy",
+      "source_file": "weather.yaml",
+      "distance": 0.8035,
+      "excerpt": "Domain Policy: weather-platform (Owner: Weather-Platform)\nDependency Order: l1_primary_node -> l2_secondary_node -> l3_load_balancer -> l4_public_edge\nAsset: weather_service (Hybrid Weather Application & Edge Ingress Chain)\nStage: l2_secondary_node (Role: secondary-compute)\nTarget Host: <PRIVATE_IP>\nTarget Path/Provider: http://<PRIVATE_IP>/\nAuthorized Repair Action: SSH to <PRIVATE_IP> and verify secondary weather node web server"
+    },
+    {
+      "repo": "dev-ops-13",
+      "doc_type": "domain_policy",
+      "source_file": "weather.yaml",
+      "distance": 0.8281,
+      "excerpt": "Domain Policy: weather-platform (Owner: Weather-Platform)\nDependency Order: l1_primary_node -> l2_secondary_node -> l3_load_balancer -> l4_public_edge\nAsset: weather_service (Hybrid Weather Application & Edge Ingress Chain)\nStage: l1_primary_node (Role: primary-compute)\nTarget Host: <PRIVATE_IP>\nTarget Path/Provider: http://<PRIVATE_IP>/\nAuthorized Repair Action: SSH to <PRIVATE_IP> and verify weather systemd service / web server"
+    },
+    {
+      "repo": "dev-ops-13",
+      "doc_type": "domain_policy",
+      "source_file": "weather.yaml",
+      "distance": 0.917,
+      "excerpt": "Domain Policy: weather-platform (Owner: Weather-Platform)\nDependency Order: l1_primary_node -> l2_secondary_node -> l3_load_balancer -> l4_public_edge\nAsset: weather_service (Hybrid Weather Application & Edge Ingress Chain)\nStage: l3_load_balancer (Role: ingress-proxy)\nTarget Host: jumpbox\nTarget Path/Provider: nginx:weather_cluster\nAuthorized Repair Action: Verify nginx service and upstream weather_cluster in /etc/nginx/sites-enabled/default"
+    }
+  ],
+  "packet_path": null
+}

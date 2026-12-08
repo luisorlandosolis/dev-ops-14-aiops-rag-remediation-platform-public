@@ -1,38 +1,51 @@
-vector_db_path: "./chroma_db"
-collection_name: "devops_platform_knowledge"
-
+vector_db_path: ./chroma_db
+collection_name: devops_platform_knowledge
 sources:
-  - repo: "dev-ops-08"
-    domain: "dev-ops-08-data"
-    path: "/home/orlando/dev-ops-08-multi-os-hybrid-data-resilience-preventive-disaster-recovery-platform"
-    include_globs: ["README.md", "docs/**/*.md"]
-
-  - repo: "dev-ops-10.5"
-    domain: "weather-platform"
-    path: "/home/orlando/dev-ops-10-5-ci-cd-platform"
-    include_globs: ["README.md", "docs/**/*.md"]
-
-  - repo: "dev-ops-12"
-    domain: "dev-ops-12-gitops"
-    path: "/home/orlando/dev-ops-12-gitops-configuration-management-platform"
-    include_globs: ["README.md", "docs/**/*.md"]
-
-  - repo: "dev-ops-13"
-    domain: "platform-resilience"
-    path: "/home/orlando/dev-ops-13-platform-resilience-recovery-orchestration-platform"
-    include_globs: ["README.md", "docs/**/*.md", "recovery-engine/domains/*.yaml"]
-
-  - repo: "dev-ops-13.5"
-    domain: "dev-ops-13-5-telemetry"
-    path: "/home/orlando/dev-ops-13.5-unified-telemetry-observability-platform"
-    include_globs: ["README.md", "docs/**/*.md"]
-
-  - repo: "dev-ops-15"
-    domain: "dev-ops-15-identity"
-    path: "/home/orlando/dev-ops-15-enterprise-identity-administration-platform"
-    include_globs: ["README.md", "docs/**/*.md"]
-
-  - repo: "dev-ops-14"
-    domain: "aiops-remediation"
-    path: "."
-    include_globs: ["README.md", "docs/**/*.md"]
+- repo: dev-ops-08
+  domain: dev-ops-08-data
+  path: /home/orlando/dev-ops-08-multi-os-hybrid-data-resilience-preventive-disaster-recovery-platform
+  include_globs:
+  - README.md
+  - docs/**/*.md
+- repo: dev-ops-10.5
+  domain: weather-platform
+  path: /home/orlando/dev-ops-10-5-ci-cd-platform
+  include_globs:
+  - README.md
+  - docs/**/*.md
+- repo: dev-ops-12
+  domain: dev-ops-12-gitops
+  path: /home/orlando/dev-ops-12-gitops-configuration-management-platform
+  include_globs:
+  - README.md
+  - docs/**/*.md
+- repo: dev-ops-13
+  domain: platform-resilience
+  path: /home/orlando/dev-ops-13-platform-resilience-recovery-orchestration-platform
+  include_globs:
+  - README.md
+  - docs/**/*.md
+  - recovery-engine/domains/*.yaml
+- repo: dev-ops-13.5
+  domain: dev-ops-13-5-telemetry
+  path: /home/orlando/dev-ops-13.5-unified-telemetry-observability-platform
+  include_globs:
+  - README.md
+  - docs/**/*.md
+- repo: dev-ops-15
+  domain: dev-ops-15-identity
+  path: /home/orlando/dev-ops-15-enterprise-identity-administration-platform
+  include_globs:
+  - README.md
+  - docs/**/*.md
+- repo: dev-ops-14
+  domain: aiops-remediation
+  path: .
+  include_globs:
+  - README.md
+  - docs/**/*.md
+- repo: dev-ops-14
+  domain: dev-ops-08-data
+  path: .
+  include_globs:
+  - docs/runbooks/dev-ops-08-baseline-reconciliation.md

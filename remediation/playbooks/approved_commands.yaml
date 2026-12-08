@@ -1,0 +1,210 @@
+version: '1.1'
+post_verify:
+  evaluator_dir: /home/orlando/dev-ops-13-platform-resilience-recovery-orchestration-platform/recovery-engine
+  python_bin: /home/orlando/venv/bin/python3
+  script: evaluator.py
+domains:
+  dev-ops-08-data:
+    windowsimagebackup:
+      l1_source:
+        execution_mode: manual_windows_operator
+        target_host: <PRIVATE_IP>
+        description: Verify 157 SMB shares and re-run BackupReplication.ps1
+        operator_steps:
+        - Confirm //<PRIVATE_IP>/WindowsImageBackup is reachable
+        - On 157, inspect Windows Backup logs and re-run BackupReplication.ps1
+      l2_replication:
+        execution_mode: local_root_gate
+        target_host: <PRIVATE_IP>
+        description: Verify mountpoint and sync WindowsImageBackup to RAID
+        reconcile_command: mountpoint -q /mnt/<REPLICATION_MOUNT> || sudo mount -a;
+          mountpoint -q /mnt/<REPLICATION_MOUNT> && /usr/local/bin/windowsimagebackup-sync.sh
+      l3_archive:
+        execution_mode: local_root_gate
+        target_host: <PRIVATE_IP>
+        description: Mount 138 Archive CIFS via hardened fstab and archive WindowsImageBackup
+        reconcile_command: mountpoint -q /mnt/archive || sudo mount /mnt/archive;
+          findmnt -n -t cifs /mnt/archive >/dev/null && /usr/local/bin/windowsimagebackup-archive.sh
+      l4_offsite:
+        execution_mode: manual_windows_operator
+        target_host: <PRIVATE_IP>
+        description: Verify idriveservice on backup-node-02
+        operator_steps:
+        - 'On 138, run: Get-Service idriveservice | Restart-Service'
+        - Confirm iDrive scheduled backup job shows Success
+    proxmox:
+      l1_source:
+        execution_mode: manual_windows_operator
+        target_host: <PRIVATE_IP>
+        description: Inspect Proxmox backup task logs and Drive A capacity on win-source-01
+        operator_steps:
+        - Check Proxmox backup job logs and //<PRIVATE_IP>/ProxmoxBackups capacity
+      l2_replication:
+        execution_mode: local_root_gate
+        target_host: <PRIVATE_IP>
+        description: Verify mounts and run a-to-raid-sync.sh
+        reconcile_command: (mountpoint -q /mnt/source-proxmox && mountpoint -q /mnt/kubernetes)
+          || sudo mount -a; mountpoint -q /mnt/source-proxmox && mountpoint -q /mnt/kubernetes
+          && /usr/local/bin/a-to-raid-sync.sh
+      l3_archive:
+        execution_mode: local_root_gate
+        target_host: <PRIVATE_IP>
+        description: Run flock-guarded RAID-to-Archive sync
+        reconcile_command: /usr/local/bin/raid-to-archive-sync.sh
+      l4_offsite:
+        execution_mode: manual_windows_operator
+        target_host: <PRIVATE_IP>
+        description: Verify idriveservice on backup-node-02
+        operator_steps:
+        - 'On 138, run: Get-Service idriveservice | Restart-Service'
+        - Confirm iDrive scheduled backup job shows Success
+  dev-ops-12-configuration:
+    gitops_governance:
+      l1_local_git_state:
+        execution_mode: local_root_gate
+        target_host: <PRIVATE_IP>
+        description: Verify local Git repository integrity on jumpbox
+        reconcile_command: git -C /home/orlando/dev-ops-13-platform-resilience-recovery-orchestration-platform
+          status --short && git -C /home/orlando/dev-ops-13-platform-resilience-recovery-orchestration-platform
+          fsck --no-progress
+      l2_remote_git_authority:
+        execution_mode: local_root_gate
+        target_host: <PRIVATE_IP>
+        description: Fetch and verify GitHub remote branch alignment
+        reconcile_command: git -C /home/orlando/dev-ops-13-platform-resilience-recovery-orchestration-platform
+          fetch origin --prune
+      l3_gitops_control_plane:
+        execution_mode: k8s_job
+        target_host: dops10-k8s-control-01
+        namespace: argocd
+        job_prefix: aiops-argocd-control-check
+        image: bitnami/kubectl:latest
+        command:
+        - kubectl
+        - get
+        - pods
+        - -n
+        - argocd
+        - -o
+        - wide
+        description: Dispatch bounded Kubernetes Job to verify ArgoCD control plane
+          pods
+      l4_governance_reconciliation:
+        execution_mode: argocd_sync
+        target_host: dops10-k8s-control-01
+        argocd_namespace: argocd
+        argocd_apps:
+        - argocd-platform-rbac
+        - network-governance
+        - secrets-governance
+        - recovery-readiness-dev-ops-08
+        description: Trigger ArgoCD sync across core GitOps governance applications
+  dev-ops-13-5-observability:
+    otel_pipeline:
+      l1_otel_operator:
+        execution_mode: argocd_sync
+        target_host: dops10-k8s-control-01
+        argocd_namespace: argocd
+        argocd_apps:
+        - otel-operator
+        description: Reconcile ArgoCD application otel-operator
+      l2_otel_foundation:
+        execution_mode: argocd_sync
+        target_host: dops10-k8s-control-01
+        argocd_namespace: argocd
+        argocd_apps:
+        - otel-foundation
+        description: Reconcile ArgoCD application otel-foundation
+      l3_otel_collector:
+        execution_mode: argocd_sync
+        target_host: dops10-k8s-control-01
+        argocd_namespace: argocd
+        argocd_apps:
+        - otel-collectors
+        description: Reconcile ArgoCD application otel-collectors
+      l4_otlp_ingress:
+        execution_mode: k8s_job
+        target_host: dops10-k8s-control-01
+        namespace: default
+        job_prefix: aiops-otlp-ingress-probe
+        image: curlimages/curl:8.11.1
+        command:
+        - curl
+        - -sS
+        - -o
+        - /dev/null
+        - -w
+        - HTTP %{http_code}\n
+        - -H
+        - 'Host: otel.example.local'
+        - http://<PRIVATE_IP>/v1/metrics
+        description: Dispatch Kubernetes probe Job to verify Traefik OTLP ingress
+          route
+  weather-platform:
+    weather_service:
+      l3_load_balancer:
+        execution_mode: local_root_gate
+        target_host: <PRIVATE_IP>
+        description: Validate NGINX config and reload weather_cluster reverse proxy
+        reconcile_command: sudo nginx -t && sudo systemctl reload nginx
+      l4_public_edge:
+        execution_mode: k8s_job
+        target_host: dops10-k8s-control-01
+        namespace: default
+        job_prefix: aiops-weather-edge-probe
+        image: curlimages/curl:8.11.1
+        command:
+        - curl
+        - -fsS
+        - -I
+        - https://solisvpn.duckdns.org/
+        description: Dispatch Kubernetes probe Job to validate public edge TLS and
+          HTTP response
+  dev-ops-15-identity:
+    enterprise_sso:
+      l1_directory_service:
+        execution_mode: manual_windows_operator
+        target_host: <PRIVATE_IP>
+        description: Verify Active Directory LDAP/DNS on DC1 (138) and replica DC2
+          (157)
+        operator_steps:
+        - 'On 138 and 157, run: Get-Service NTDS,DNS,Netlogon'
+        - Run dcdiag /q and repadmin /replsummary to confirm AD replication health
+      l2_identity_broker:
+        execution_mode: k8s_job
+        target_host: dops10-k8s-control-01
+        namespace: default
+        job_prefix: aiops-keycloak-broker-probe
+        image: curlimages/curl:8.11.1
+        command:
+        - curl
+        - -fsS
+        - -o
+        - /dev/null
+        - -w
+        - HTTP %{http_code}\n
+        - http://<PRIVATE_IP>/realms/master
+        description: Dispatch Kubernetes probe Job to verify Keycloak master realm
+          availability
+      l3_protocol_metadata:
+        execution_mode: k8s_job
+        target_host: dops10-k8s-control-01
+        namespace: default
+        job_prefix: aiops-sso-metadata-probe
+        image: curlimages/curl:8.11.1
+        command:
+        - curl
+        - -fsS
+        - -o
+        - /dev/null
+        - -w
+        - HTTP %{http_code}\n
+        - http://<PRIVATE_IP>/realms/master/.well-known/openid-configuration
+        description: Dispatch Kubernetes probe Job to validate OIDC discovery endpoint
+      l4_sp_federation:
+        execution_mode: argocd_sync
+        target_host: dops10-k8s-control-01
+        argocd_namespace: argocd
+        argocd_apps:
+        - argocd-platform-rbac
+        description: Reconcile ArgoCD RBAC and OIDC federation configuration

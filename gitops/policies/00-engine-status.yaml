@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: aiops-remediation-engine-status
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: dev-ops-14-aiops
+data:
+  engine_host: <PRIVATE_IP>:8000
+  argocd_webhook: http://<PRIVATE_IP>:8000/webhook/argocd
+  grafana_webhook: http://<PRIVATE_IP>:8000/webhook/grafana
+  drift_timer: aiops-drift.timer (60s)
+  policy_version: '1.1'
+  monitored_domains: dev-ops-08-data, dev-ops-12-configuration, dev-ops-13-5-observability,
+    dev-ops-15-identity, weather-platform

@@ -1,0 +1,46 @@
+{
+  "incident_id": "INC-8E32205DB9",
+  "timestamp_utc": "2026-12-07T10:37:28.462456+00:00",
+  "domain": "dev-ops-08-data",
+  "domain_type": "data-resilience",
+  "owner": "Dev-Ops-08",
+  "asset": "windowsimagebackup",
+  "overall_status": "DRIFT_DETECTED",
+  "root_cause_stage": "l3_archive",
+  "root_cause_state": "DRIFT",
+  "target_host": "138",
+  "target_path": "F:\\Archive\\WindowsImageBackup",
+  "downstream_skipped_stages": [
+    "l4_offsite"
+  ],
+  "blast_radius": "MEDIUM",
+  "remediation_tier": "TIER_2_OPERATOR_RUNBOOK",
+  "authorized_repair_action": "Manual operator inspection required for stage 'l3_archive'",
+  "guardrail_passed": true,
+  "guardrail_notes": "PASSED: Read-only diagnosis and bounded human-approved action verified.",
+  "prometheus_asset_recoverable": 0.0,
+  "rag_evidence": [
+    {
+      "repo": "dev-ops-08",
+      "doc_type": "markdown_doc",
+      "source_file": "docs/rca/RCA-003-md0-RAID-Outage-USB-Storage-Failure.md",
+      "distance": 0.9678,
+      "excerpt": "[dev-ops-08 | docs/rca/RCA-003-md0-RAID-Outage-USB-Storage-Failure.md | Additional Discovery - Replication Failure]\nComparison of backup locations revealed a major discrepancy.\n\n```text\nExternalBackup Repository\n\u2248118 GB\n\nRAID1-STORAGE Copy\n\u224822 GB\n```\n\nInvestigation of:\n\n```text\n/var/log/a-to-raid-sync.log\n```\n\nrevealed repeated failures:\n\n```text\nrsync:\nchange_dir\n\"/mnt/source-proxmox/ProxmoxBackups\"\nfailed:\nNo such file or directory\n\nrsync:\nchange_dir\n\"/mnt/source-proxmox/WindowsImageBackup\"\nfailed:\nNo such file or directory\n```"
+    },
+    {
+      "repo": "dev-ops-08",
+      "doc_type": "markdown_doc",
+      "source_file": "docs/rca/RCA-003-md0-RAID-Outage-USB-Storage-Failure.md",
+      "distance": 1.0079,
+      "excerpt": "[dev-ops-08 | docs/rca/RCA-003-md0-RAID-Outage-USB-Storage-Failure.md | Backup Architecture]\n```text\nA. Primary Backup Tier\n--------------------------------\nExternalBackup\n/mnt/source-proxmox\n\nProxmoxBackups\nWindowsImageBackup\n\n        |\n        | Monday 02:00\n        v\n\nB/C. Replication Tier\n--------------------------------\nRAID1-STORAGE\n/dev/md0\n/srv/storage\n\nProxmoxBackups\nWindowsImageBackup\nMedia\nProxmoxConfigBackup\n\n        |\n        | Monday 04:00\n        v\n\nD. Archive Tier\n--------------------------------\n   Archive Tier\n\nF:\\Archive\n\n        |\n        | Tuesday\n        v\n\nE. Cloud Tier\n--------------------------------\niDrive Cloud\n```\n\nThis incident affected the replication tier while simultaneously exposing a separate backup synchronization failure.\n\n---"
+    },
+    {
+      "repo": "dev-ops-08",
+      "doc_type": "markdown_doc",
+      "source_file": "README.md",
+      "distance": 1.0468,
+      "excerpt": "[dev-ops-08 | README.md | Weekly Operational Schedule]\nFRIDAY\n\n11:00 PM\n\nBackupReplication.ps1\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\nSATURDAY\n\n07:00 AM\n\nWindowsImageBackup Sync\n\n03:00 PM\n\nWindowsImageBackup Archive\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\nSUNDAY\n\n12:00 AM\n\nJumpbox Backup\n\n12:00 AM\n\nProxmox Backup Job \\#1\n\n04:00 AM\n\nProxmox Backup Job \\#2\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\nMONDAY\n\n02:00 AM\n\nX5X \u2192 X4X Replication\n\n04:00 AM\n\nX4X \u2192 X3X Archive\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\nTUESDAY\n\n02:00 AM\n\nX3X \u2192 iDrive Cloud Replication"
+    }
+  ],
+  "packet_path": null
+}

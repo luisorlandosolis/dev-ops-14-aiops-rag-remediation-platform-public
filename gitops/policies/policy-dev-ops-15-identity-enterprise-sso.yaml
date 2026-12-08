@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: aiops-policy-dev-ops-15-identity-enterprise-sso
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: dev-ops-14-aiops
+    dev-ops-14/domain: dev-ops-15-identity
+    dev-ops-14/asset: enterprise_sso
+data:
+  l1_directory_service: '{"execution_mode": "manual_windows_operator", "target_host":
+    "<PRIVATE_IP>", "description": "Verify Active Directory LDAP/DNS on DC1 (138)
+    and replica DC2 (157)", "argocd_apps": []}'
+  l2_identity_broker: '{"execution_mode": "k8s_job", "target_host": "dops10-k8s-control-01",
+    "description": "Dispatch Kubernetes probe Job to verify Keycloak master realm
+    availability", "argocd_apps": []}'
+  l3_protocol_metadata: '{"execution_mode": "k8s_job", "target_host": "dops10-k8s-control-01",
+    "description": "Dispatch Kubernetes probe Job to validate OIDC discovery endpoint",
+    "argocd_apps": []}'
+  l4_sp_federation: '{"execution_mode": "argocd_sync", "target_host": "dops10-k8s-control-01",
+    "description": "Reconcile ArgoCD RBAC and OIDC federation configuration", "argocd_apps":
+    ["argocd-platform-rbac"]}'

@@ -81,7 +81,7 @@ def main():
         pass
     collection = client.create_collection(name=config["collection_name"])
 
-    documents, metadatas, ids = [], [], []
+    documents, metadatas, ids, seen_ids = [], [], [], set()
 
     for src in config["sources"]:
         repo = src["repo"]
@@ -109,6 +109,9 @@ def main():
                 for idx, (header, chunk_text) in enumerate(chunk_markdown(content)):
                     enriched = f"[{repo} | {rel_name} | {header}]\n{chunk_text}"
                     uid = hashlib.sha256(f"{filepath}:{idx}:{header}".encode()).hexdigest()[:16]
+                    if uid in seen_ids:
+                        continue
+                    seen_ids.add(uid)
                     documents.append(enriched)
                     metadatas.append({
                         "repo": repo,

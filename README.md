@@ -116,3 +116,11 @@ KUBERNETES CLUSTER (3 Nodes)                EXTERNAL MONITORING HOST
 2. **Strict Drift vs. Fault Separation:** Declarative configuration drift is delegated to ArgoCD self-heal/sync rather than imperative cluster mutations.
 3. **Bounded Playbook Execution:** Automated remediation is restricted to idempotent, pre-approved recovery actions with human-in-the-loop escalation for unknown or high-blast-radius failures.
 4. **Automated Secret & Topology Sanitization:** Dual-repository sync (`scripts/sync-public.sh`) strips RFC1918 IPs, internal hostnames, and private DNS zones prior to public portfolio publication.
+
+## Architecture & Operational Milestones (100% Complete)
+
+* **Closed-Loop Drift Detection:** Continuous Prometheus evaluation (`aiops-drift.timer`) with stateful `FIRING` and `RESOLVED` transitions across SMTP and Alertmanager-compatible webhooks.
+* **Guardrailed RAG Triage:** FastAPI + ChromaDB engine correlates drift events against historical postmortems and baseline runbooks to emit bounded, `TIER_2`-validated remediation packets.
+* **Cryptographic Human-in-the-Loop Gate:** Tamper-evident `INC-*.md` + `.json` SHA-256 sidecars verified by `aiops/approve.py` against an explicit command allowlist (`approved_commands.yaml`) with pre-sync mountpoint safety guards.
+* **GitOps Reconciliation (Argo CD):** Declarative Kubernetes state managed via Argo CD alongside human-approved pull request and CLI execution gates.
+* **Full Build & Decision Logs:** See [`docs/build-log.md`](docs/build-log.md), [`docs/decisions.md`](docs/decisions.md), [`docs/lessons-learned.md`](docs/lessons-learned.md), and [`docs/remediation/triage-workflow.md`](docs/remediation/triage-workflow.md).

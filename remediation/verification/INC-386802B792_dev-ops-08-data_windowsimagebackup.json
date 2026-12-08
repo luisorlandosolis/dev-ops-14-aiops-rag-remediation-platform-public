@@ -1,0 +1,48 @@
+{
+  "incident_id": "INC-386802B792",
+  "timestamp_utc": "2026-12-06T06:15:28.317120+00:00",
+  "domain": "dev-ops-08-data",
+  "domain_type": "data-resilience",
+  "owner": "Dev-Ops-08",
+  "asset": "windowsimagebackup",
+  "overall_status": "DRIFT_DETECTED",
+  "root_cause_stage": "l1_source",
+  "root_cause_state": "UNKNOWN",
+  "target_host": "157",
+  "target_path": "F:\\BackupReplication",
+  "downstream_skipped_stages": [
+    "l2_replication",
+    "l3_archive",
+    "l4_offsite"
+  ],
+  "blast_radius": "HIGH",
+  "remediation_tier": "TIER_2_OPERATOR_RUNBOOK",
+  "authorized_repair_action": "Manual operator inspection required for stage 'l1_source'",
+  "guardrail_passed": true,
+  "guardrail_notes": "PASSED: Read-only diagnosis and bounded human-approved action verified.",
+  "prometheus_asset_recoverable": 0.0,
+  "rag_evidence": [
+    {
+      "repo": "dev-ops-08",
+      "doc_type": "markdown_doc",
+      "source_file": "docs/rca/RCA-003-md0-RAID-Outage-USB-Storage-Failure.md",
+      "distance": 1.0785,
+      "excerpt": "[dev-ops-08 | docs/rca/RCA-003-md0-RAID-Outage-USB-Storage-Failure.md | Additional Discovery - Replication Failure]\nComparison of backup locations revealed a major discrepancy.\n\n```text\nExternalBackup Repository\n\u2248118 GB\n\nRAID1-STORAGE Copy\n\u224822 GB\n```\n\nInvestigation of:\n\n```text\n/var/log/a-to-raid-sync.log\n```\n\nrevealed repeated failures:\n\n```text\nrsync:\nchange_dir\n\"/mnt/source-proxmox/ProxmoxBackups\"\nfailed:\nNo such file or directory\n\nrsync:\nchange_dir\n\"/mnt/source-proxmox/WindowsImageBackup\"\nfailed:\nNo such file or directory\n```"
+    },
+    {
+      "repo": "dev-ops-08",
+      "doc_type": "markdown_doc",
+      "source_file": "README.md",
+      "distance": 1.1207,
+      "excerpt": "[dev-ops-08 | README.md | Weekly Operational Schedule]\nFRIDAY\n\n11:00 PM\n\nBackupReplication.ps1\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\nSATURDAY\n\n07:00 AM\n\nWindowsImageBackup Sync\n\n03:00 PM\n\nWindowsImageBackup Archive\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\nSUNDAY\n\n12:00 AM\n\nJumpbox Backup\n\n12:00 AM\n\nProxmox Backup Job \\#1\n\n04:00 AM\n\nProxmox Backup Job \\#2\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\nMONDAY\n\n02:00 AM\n\nX5X \u2192 X4X Replication\n\n04:00 AM\n\nX4X \u2192 X3X Archive\n\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\nTUESDAY\n\n02:00 AM\n\nX3X \u2192 iDrive Cloud Replication"
+    },
+    {
+      "repo": "dev-ops-08",
+      "doc_type": "markdown_doc",
+      "source_file": "docs/build-log.md",
+      "distance": 1.1423,
+      "excerpt": "[dev-ops-08 | docs/build-log.md | Findings]\n- Backup jobs were overlapping\n- Schedule collisions caused failures\n- Infrastructure remained healthy"
+    }
+  ],
+  "packet_path": null
+}

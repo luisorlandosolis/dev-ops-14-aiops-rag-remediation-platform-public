@@ -1,0 +1,44 @@
+{
+  "incident_id": "INC-B621816A85",
+  "timestamp_utc": "2026-12-08T01:03:06.408800+00:00",
+  "domain": "dev-ops-12-configuration",
+  "domain_type": "configuration-gitops",
+  "owner": "Dev-Ops-12",
+  "asset": "gitops_governance",
+  "overall_status": "DRIFT_DETECTED",
+  "root_cause_stage": "l4_governance_reconciliation",
+  "root_cause_state": "DRIFT",
+  "target_host": "argocd.solis.local",
+  "target_path": "argocd.argoproj.io/v1alpha1 Applications",
+  "downstream_skipped_stages": [],
+  "blast_radius": "LOW",
+  "remediation_tier": "TIER_1_GITOPS_PR",
+  "authorized_repair_action": "Inspect OutOfSync or Degraded ArgoCD Applications in namespace argocd",
+  "guardrail_passed": true,
+  "guardrail_notes": "PASSED: Read-only diagnosis and bounded human-approved action verified.",
+  "prometheus_asset_recoverable": 0.0,
+  "rag_evidence": [
+    {
+      "repo": "dev-ops-13",
+      "doc_type": "domain_policy",
+      "source_file": "dev-ops-12.yaml",
+      "distance": 0.5733,
+      "excerpt": "Domain Policy: dev-ops-12-configuration (Owner: Dev-Ops-12)\nDependency Order: l1_local_git_state -> l2_remote_git_authority -> l3_gitops_control_plane -> l4_governance_reconciliation\nAsset: gitops_governance (Git Source-of-Truth & ArgoCD Cluster Governance Reconciliation)\nStage: l1_local_git_state (Role: local-repo)\nTarget Host: jumpbox\nTarget Path/Provider: ~/dev-ops-13-platform-resilience-recovery-orchestration-platform\nAuthorized Repair Action: Verify local Git repository integrity on jumpbox"
+    },
+    {
+      "repo": "dev-ops-13",
+      "doc_type": "domain_policy",
+      "source_file": "dev-ops-12.yaml",
+      "distance": 0.6887,
+      "excerpt": "Domain Policy: dev-ops-12-configuration (Owner: Dev-Ops-12)\nDependency Order: l1_local_git_state -> l2_remote_git_authority -> l3_gitops_control_plane -> l4_governance_reconciliation\nAsset: gitops_governance (Git Source-of-Truth & ArgoCD Cluster Governance Reconciliation)\nStage: l2_remote_git_authority (Role: remote-source-of-truth)\nTarget Host: github.com\nTarget Path/Provider: origin/HEAD\nAuthorized Repair Action: Verify SSH/HTTPS connectivity and remote branch state on GitHub"
+    },
+    {
+      "repo": "dev-ops-13",
+      "doc_type": "domain_policy",
+      "source_file": "dev-ops-12.yaml",
+      "distance": 0.7206,
+      "excerpt": "Domain Policy: dev-ops-12-configuration (Owner: Dev-Ops-12)\nDependency Order: l1_local_git_state -> l2_remote_git_authority -> l3_gitops_control_plane -> l4_governance_reconciliation\nAsset: gitops_governance (Git Source-of-Truth & ArgoCD Cluster Governance Reconciliation)\nStage: l4_governance_reconciliation (Role: policy-enforcement)\nTarget Host: argocd.solis.local\nTarget Path/Provider: argocd.argoproj.io/v1alpha1 Applications\nAuthorized Repair Action: Inspect OutOfSync or Degraded ArgoCD Applications in namespace argocd"
+    }
+  ],
+  "packet_path": null
+}

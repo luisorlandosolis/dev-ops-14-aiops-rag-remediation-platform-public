@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: aiops-policy-dev-ops-12-configuration-gitops-governance
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: dev-ops-14-aiops
+    dev-ops-14/domain: dev-ops-12-configuration
+    dev-ops-14/asset: gitops_governance
+data:
+  l1_local_git_state: '{"execution_mode": "local_root_gate", "target_host": "<PRIVATE_IP>",
+    "description": "Verify local Git repository integrity on jumpbox", "argocd_apps":
+    []}'
+  l2_remote_git_authority: '{"execution_mode": "local_root_gate", "target_host": "<PRIVATE_IP>",
+    "description": "Fetch and verify GitHub remote branch alignment", "argocd_apps":
+    []}'
+  l3_gitops_control_plane: '{"execution_mode": "k8s_job", "target_host": "dops10-k8s-control-01",
+    "description": "Dispatch bounded Kubernetes Job to verify ArgoCD control plane
+    pods", "argocd_apps": []}'
+  l4_governance_reconciliation: '{"execution_mode": "argocd_sync", "target_host":
+    "dops10-k8s-control-01", "description": "Trigger ArgoCD sync across core GitOps
+    governance applications", "argocd_apps": ["argocd-platform-rbac", "network-governance",
+    "secrets-governance", "recovery-readiness-dev-ops-08"]}'
