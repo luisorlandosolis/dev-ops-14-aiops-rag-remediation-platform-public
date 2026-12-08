@@ -8,7 +8,7 @@
   "overall_status": "DRIFT_DETECTED",
   "root_cause_stage": "l4_governance_reconciliation",
   "root_cause_state": "DRIFT",
-  "target_host": "argocd.solis.local",
+  "target_host": "argocd.example.local",
   "target_path": "argocd.argoproj.io/v1alpha1 Applications",
   "downstream_skipped_stages": [],
   "blast_radius": "LOW",
@@ -37,7 +37,7 @@
       "doc_type": "domain_policy",
       "source_file": "dev-ops-12.yaml",
       "distance": 0.7206,
-      "excerpt": "Domain Policy: dev-ops-12-configuration (Owner: Dev-Ops-12)\nDependency Order: l1_local_git_state -> l2_remote_git_authority -> l3_gitops_control_plane -> l4_governance_reconciliation\nAsset: gitops_governance (Git Source-of-Truth & ArgoCD Cluster Governance Reconciliation)\nStage: l4_governance_reconciliation (Role: policy-enforcement)\nTarget Host: argocd.solis.local\nTarget Path/Provider: argocd.argoproj.io/v1alpha1 Applications\nAuthorized Repair Action: Inspect OutOfSync or Degraded ArgoCD Applications in namespace argocd"
+      "excerpt": "Domain Policy: dev-ops-12-configuration (Owner: Dev-Ops-12)\nDependency Order: l1_local_git_state -> l2_remote_git_authority -> l3_gitops_control_plane -> l4_governance_reconciliation\nAsset: gitops_governance (Git Source-of-Truth & ArgoCD Cluster Governance Reconciliation)\nStage: l4_governance_reconciliation (Role: policy-enforcement)\nTarget Host: argocd.example.local\nTarget Path/Provider: argocd.argoproj.io/v1alpha1 Applications\nAuthorized Repair Action: Inspect OutOfSync or Degraded ArgoCD Applications in namespace argocd"
     }
   ],
   "packet_path": null

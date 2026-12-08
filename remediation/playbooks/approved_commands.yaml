@@ -157,7 +157,7 @@ domains:
         - curl
         - -fsS
         - -I
-        - https://solisvpn.duckdns.org/
+        - https://vpn.example.org/
         description: Dispatch Kubernetes probe Job to validate public edge TLS and
           HTTP response
   dev-ops-15-identity:

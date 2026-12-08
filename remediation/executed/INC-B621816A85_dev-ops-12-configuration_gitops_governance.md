@@ -2,7 +2,7 @@
 
 - **Incident ID:** `INC-B621816A85` | **UTC:** `2026-12-08T01:03:06.408800+00:00`
 - **Domain / Owner:** `dev-ops-12-configuration` (`Dev-Ops-12`) | **Asset:** `gitops_governance`
-- **Root Cause:** `l4_governance_reconciliation` (`DRIFT`) on `argocd.solis.local` (`argocd.argoproj.io/v1alpha1 Applications`)
+- **Root Cause:** `l4_governance_reconciliation` (`DRIFT`) on `argocd.example.local` (`argocd.argoproj.io/v1alpha1 Applications`)
 - **Downstream Skipped:** `None`
 - **Blast Radius / Tier:** `LOW` / `TIER_1_GITOPS_PR`
 - **Guardrail Gate:** `True` (PASSED: Read-only diagnosis and bounded human-approved action verified.)
@@ -38,7 +38,7 @@ Domain Policy: dev-ops-12-configuration (Owner: Dev-Ops-12)
 Dependency Order: l1_local_git_state -> l2_remote_git_authority -> l3_gitops_control_plane -> l4_governance_reconciliation
 Asset: gitops_governance (Git Source-of-Truth & ArgoCD Cluster Governance Reconciliation)
 Stage: l4_governance_reconciliation (Role: policy-enforcement)
-Target Host: argocd.solis.local
+Target Host: argocd.example.local
 Target Path/Provider: argocd.argoproj.io/v1alpha1 Applications
 Authorized Repair Action: Inspect OutOfSync or Degraded ArgoCD Applications in namespace argocd
 ```
