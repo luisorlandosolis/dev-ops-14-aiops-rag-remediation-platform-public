@@ -1,4 +1,6 @@
 # Dev-Ops-14: AIOps & RAG Remediation Platform
+![Dev-Ops-14 Closed-Loop AIOps & RAG Remediation Architecture](diagrams/closed-loop-architecture.jpg)
+
 
 ```text
 +-----------------------------------------------------------------------------------+
