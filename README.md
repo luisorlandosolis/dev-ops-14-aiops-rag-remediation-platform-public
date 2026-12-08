@@ -124,3 +124,21 @@ KUBERNETES CLUSTER (3 Nodes)                EXTERNAL MONITORING HOST
 * **Cryptographic Human-in-the-Loop Gate:** Tamper-evident `INC-*.md` + `.json` SHA-256 sidecars verified by `aiops/approve.py` against an explicit command allowlist (`approved_commands.yaml`) with pre-sync mountpoint safety guards.
 * **GitOps Reconciliation (Argo CD):** Declarative Kubernetes state managed via Argo CD alongside human-approved pull request and CLI execution gates.
 * **Full Build & Decision Logs:** See [`docs/build-log.md`](docs/build-log.md), [`docs/decisions.md`](docs/decisions.md), [`docs/lessons-learned.md`](docs/lessons-learned.md), and [`docs/remediation/triage-workflow.md`](docs/remediation/triage-workflow.md).
+| **Guardrails & Audit Gate** | `aiops/approve.py`, `approved_commands.yaml`, `remediation/verification/`, `remediation/executed/` | Verifies SHA-256 packet digests, enforces `mountpoint -q` / CIFS guards, executes allowlisted playbooks, and archives signed audit logs. |
+
+---
+
+## 5. Documentation & Operational Runbooks
+
+- **Architecture & Decisions:** [`docs/architecture.md`](docs/architecture.md) | [`docs/decisions.md`](docs/decisions.md) (`ADR-001`–`ADR-004`) | [`docs/build-log.md`](docs/build-log.md) | [`docs/changelog.md`](docs/changelog.md) | [`docs/lessons-learned.md`](docs/lessons-learned.md)
+- **Discovery & Baselines:** [`docs/discovery/platform-readiness-signals.md`](docs/discovery/platform-readiness-signals.md) | [`docs/discovery/resilience-13-baseline.md`](docs/discovery/resilience-13-baseline.md) | [`docs/discovery/telemetry-13.5-baseline.md`](docs/discovery/telemetry-13.5-baseline.md)
+- **RAG & Guardrails:** [`docs/rag/knowledge-corpus-design.md`](docs/rag/knowledge-corpus-design.md) | [`docs/rag/ingestion-and-chunking.md`](docs/rag/ingestion-and-chunking.md) | [`docs/remediation/safety-guardrails.md`](docs/remediation/safety-guardrails.md) | [`docs/remediation/triage-workflow.md`](docs/remediation/triage-workflow.md) | [`docs/remediation/verification-gates.md`](docs/remediation/verification-gates.md)
+- **Operator Runbooks:** [`docs/runbooks/drift-diagnosis.md`](docs/runbooks/drift-diagnosis.md) | [`docs/runbooks/incident-triage.md`](docs/runbooks/incident-triage.md) | [`docs/runbooks/automated-remediation-validation.md`](docs/runbooks/automated-remediation-validation.md) | [`docs/runbooks/dev-ops-08-baseline-reconciliation.md`](docs/runbooks/dev-ops-08-baseline-reconciliation.md)
+
+---
+
+## 6. Live Production Evidence (`screenshots/`)
+
+- `screenshots/grafana-24-24-readiness.png` — Grafana L1–L4 recovery matrix (`24/24 PASS` across all 5 domains)
+- `screenshots/argocd-policy-sync.png` — Argo CD `aiops-remediation-platform` application topology (`Synced` / `Healthy`)
+- `screenshots/sha256-remediation-audit.png` — CLI `approve.py` SHA-256 verification and `remediation/executed/` audit record
